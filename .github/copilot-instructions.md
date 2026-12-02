@@ -57,7 +57,7 @@ Rebuild specific targets: `(cd build && ninja <target>)`
 
 ### Testing
 
-**Critical**: DO NOT run entire test suites. Run specific tests only:
+**Critical**: Run specific tests by default. Full CI selections may run sequentially when explicitly requested by the user:
 ```bash
 python test/test_torch.py TestTorch.test_specific_case
 ```
