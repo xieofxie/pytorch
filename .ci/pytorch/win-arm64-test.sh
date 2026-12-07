@@ -14,6 +14,13 @@ run_tests() {
     fi
 
     "$SCRIPT_HELPERS_DIR"/test_python_shard.bat
+    if [[ $NUM_TEST_SHARDS -eq 1 || "${SHARD_NUMBER}" == 1 ]]; then
+        "$SCRIPT_PARENT_DIR"/win-test-helpers/test_libtorch.bat
+    fi
+    if [[ $NUM_TEST_SHARDS -eq 1 || "${SHARD_NUMBER}" == 2 ]]; then
+        "$SCRIPT_PARENT_DIR"/win-test-helpers/test_custom_script_ops.bat
+        "$SCRIPT_PARENT_DIR"/win-test-helpers/test_custom_backend.bat
+    fi
 }
 
 run_tests
