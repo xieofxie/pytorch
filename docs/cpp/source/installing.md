@@ -154,10 +154,12 @@ root@4b5a67132e81:/example-app/build# ./example-app
 
 ```{tip}
 
-On Windows, debug and release builds are not ABI-compatible. If you plan to
-build your project in debug mode, please try the debug version of LibTorch.
-Also, make sure you specify the correct configuration in the `cmake --build .`
-line above.
+On Windows, Debug and Release builds of LibTorch are not ABI-compatible.
+Use the Debug distribution with the MSVC debug runtime (`/MDd`) and the
+Release distribution with the release runtime (`/MD`), including for
+`RelWithDebInfo`. The C++ headers report a runtime mismatch at compile time.
+With Visual Studio, select the matching configuration using
+`cmake --build . --config Debug` or `cmake --build . --config Release`.
 ```
 
 ## System Requirements

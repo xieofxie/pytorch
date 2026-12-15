@@ -28,3 +28,17 @@ if(BUILD_TEST)
   )
   add_test(NAME c10_cpp17_header_build_test COMMAND $<TARGET_FILE:c10_cpp17_header_build_test>)
 endif()
+
+if(BUILD_TEST AND WIN32 AND MSVC AND C10_BUILD_SHARED_LIBS AND
+   NOT BUILD_LIBTORCHLESS AND NOT DEFINED CMAKE_MSVC_RUNTIME_LIBRARY)
+  # Compile against the same configuration-specific header that we ship.
+  set(check_msvc_runtime "${CMAKE_CXX_COMPILER}" /nologo /TP /Zs
+      "/I${CMAKE_BINARY_DIR}/libtorch_include/$<CONFIG>"
+      "/I${CMAKE_CURRENT_LIST_DIR}/../.." "${CMAKE_CURRENT_LIST_DIR}/../macros/Export.h")
+  add_test(NAME c10_msvc_runtime_match
+           COMMAND ${check_msvc_runtime} "$<IF:$<CONFIG:Debug>,/MDd,/MD>")
+  add_test(NAME c10_msvc_runtime_mismatch
+           COMMAND ${check_msvc_runtime} "$<IF:$<CONFIG:Debug>,/MD,/MDd>")
+  set_tests_properties(c10_msvc_runtime_mismatch PROPERTIES
+      PASS_REGULAR_EXPRESSION "LibTorch MSVC runtime mismatch")
+endif()
