@@ -494,6 +494,8 @@ and by isolating the lintrunner environment from the general development
 environment using uv.
 You can pass additional arguments to lintrunner by adding them after a
 separating double dash (`--`), for example `spin quicklint -- --take CLANGTIDY`.
+On Windows, use `spin quicklint -- --take RUFF,PYFMT,CLANGFORMAT,ACTIONLINT`.
+To apply available fixes, run `spin quickfix -- --take RUFF,PYFMT,CLANGFORMAT,ACTIONLINT`.
 
 |command||
 |-|-|

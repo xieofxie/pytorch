@@ -1,3 +1,11 @@
+# Keep this pin and the Windows ARM64 --with argument in main() in sync
+# with the clang-format version in s3_init_config.json.
+# /// script
+# requires-python = ">=3.11"
+# dependencies = [
+#   "clang-format==19.1.4; sys_platform != 'win32' or platform_machine != 'ARM64'",
+# ]
+# ///
 from __future__ import annotations
 
 import argparse
@@ -5,6 +13,7 @@ import concurrent.futures
 import json
 import logging
 import os
+import platform
 import subprocess
 import sys
 import time
@@ -58,7 +67,6 @@ def _run_command(
         return subprocess.run(
             args,
             capture_output=True,
-            shell=IS_WINDOWS,  # So batch scripts are found.
             timeout=timeout,
             check=True,
         )
@@ -177,7 +185,6 @@ def main() -> None:
     )
     parser.add_argument(
         "--binary",
-        required=True,
         help="clang-format binary path",
     )
     parser.add_argument(
@@ -226,7 +233,21 @@ def main() -> None:
         stream=sys.stderr,
     )
 
-    binary = os.path.normpath(args.binary) if IS_WINDOWS else args.binary
+    binary = args.binary
+    if binary is None:
+        # The pinned wheel supports Windows x64 but not Windows ARM64.
+        if IS_WINDOWS and platform.machine() == "ARM64":
+            # A second --script run would replace the active ARM64 environment.
+            cmd = ["uv", "run", "--no-project", "--python", "3.11-windows-x86_64"]
+            # Match the inline script dependency so all platforms format identically.
+            cmd.extend(["--with", "clang-format==19.1.4", "python", __file__])
+            sys.exit(subprocess.call([*cmd, *sys.argv[1:]]))
+
+        import clang_format
+
+        # Avoid starting the wheel's Python wrapper for every file.
+        name = "clang-format.exe" if IS_WINDOWS else "clang-format"
+        binary = str(Path(clang_format.__file__).parent / "data" / "bin" / name)
     if not Path(binary).exists():
         lint_message = LintMessage(
             path=None,
@@ -237,10 +258,7 @@ def main() -> None:
             name="init-error",
             original=None,
             replacement=None,
-            description=(
-                f"Could not find clang-format binary at {binary}, "
-                "did you forget to run `lintrunner init`?"
-            ),
+            description=f"Could not find clang-format binary at {binary}",
         )
         print(json.dumps(lint_message._asdict()), flush=True)
         sys.exit(0)
